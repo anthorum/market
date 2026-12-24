@@ -1,0 +1,60 @@
+# Rebuilds the tutorial from the app's newest release, once a day or by
+# hand. The files live in the app's repository, next to the features they show.
+name: tutorial
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tutorial
+jobs:
+  tutorial:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: market
+      - id: app
+        run: echo "tag=$(gh api repos/berlogabob/TypstSeq/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: berlogabob/TypstSeq
+          ref: ${{ steps.app.outputs.tag }}
+          path: app
+      - id: changed
+        env:
+          TAG: ${{ steps.app.outputs.tag }}
+        run: |
+          if ! tree=$(git -C app rev-parse --verify -q HEAD:assets/sample_vault); then
+            echo "Release $TAG has no tutorial yet"; exit 0
+          fi
+          if grep -q "\"sourceTree\": \"$tree\"" market/index.json; then
+            echo "The tutorial did not change in $TAG"; exit 0
+          fi
+          version=${TAG#v}; version=${version%%+*}
+          { echo "tree=$tree"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@v1
+        if: steps.changed.outputs.tree
+      - if: steps.changed.outputs.tree
+        env:
+          TREE: ${{ steps.changed.outputs.tree }}
+          VERSION: ${{ steps.changed.outputs.version }}
+        run: |
+          pack="$PWD/anthorum-tutorial.tylogpack"
+          tag="anthorum-tutorial-$VERSION"
+          (cd app/packages/anthorum_core && dart pub get &&
+            dart run bin/anthorum.dart pack-vault ../../assets/sample_vault \
+              anthorum-tutorial "Tutorial" "$VERSION" "$pack" \
+              --requires-app ">=$VERSION")
+          cd market
+          python3 tool/add_tutorial.py "$pack" "$VERSION" "$tag" "$TREE"
+          gh release create "$tag" "$pack" --title "Tutorial $VERSION" \
+            --notes "Built from the app's release $VERSION."
+          python3 tool/check_index.py --remote
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Tutorial $VERSION"
+          git push
