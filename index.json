@@ -3,6 +3,25 @@
   "about": "The Anthorum market: the app reads this list from the main branch (Settings > Extensions > Browse). Built-in extensions ship inside the app and are switched on; packs and vaults are downloaded. See README.md to add one.",
   "entries": [
     {
+      "id": "anthorum-tutorial",
+      "kind": "vault",
+      "name": "Tutorial",
+      "category": "Start here",
+      "author": "Anthorum",
+      "summary": "A tour of what Anthorum can do, with made-up notes",
+      "adds": [
+        "A separate vault with example notes, tasks and boards"
+      ],
+      "permissions": [
+        "Opens as its own vault and never touches your notes"
+      ],
+      "repo": "anthorum/market",
+      "tag": "anthorum-tutorial-0.49.0",
+      "version": "0.49.0",
+      "sha256": "d078e3c3422fd78812db51fddf329175f2040be74e8abac12c98c24b0f6c10c7",
+      "sourceTree": "b0121a7ecf2b7f1c99b357b3ca5e6690c192111b"
+    },
+    {
       "id": "family",
       "kind": "builtin",
       "name": "Family tree",
