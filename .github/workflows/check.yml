@@ -11,4 +11,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tool/test_market.py
+      - run: python3 tool/test_packs.py
       - run: python3 tool/check_index.py --remote
+  packs:
+    # The app's own checker reads every pack built from packs/.
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: market
+      - id: app
+        run: echo "tag=$(gh api repos/anthorum/anthorum/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: anthorum/anthorum
+          ref: ${{ steps.app.outputs.tag }}
+          path: app
+      - uses: dart-lang/setup-dart@v1
+      - run: |
+          python3 market/tool/build_packs.py --out "$PWD/dist"
+          cd app/packages/anthorum_core && dart pub get
+          for pack in "$GITHUB_WORKSPACE"/dist/*.tylogpack; do
+            dart run bin/anthorum.dart pack-validate "$pack"
+          done

@@ -1,0 +1,25 @@
+{
+  "id": "ai-claude",
+  "name": "Claude",
+  "version": "1.0.0",
+  "unit": "steps",
+  "lang": "en",
+  "description": "Adds a connection to Claude, the AI service of Anthropic. You add your own key on each device.",
+  "requires": {
+    "builtin": [
+      "ai"
+    ]
+  },
+  "category": "AI",
+  "author": "Anthorum",
+  "summary": "Use Claude for AI helpers, with your own key",
+  "adds": [
+    "A connection to Claude in Settings > AI",
+    "A short page with the three steps left to you"
+  ],
+  "permissions": [
+    "Adds one server address to this vault's AI settings",
+    "Carries no keys or passwords",
+    "When you use it, the text you choose is sent to Anthropic"
+  ]
+}

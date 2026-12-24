@@ -1,0 +1,20 @@
+{
+  "id": "maker-notebook",
+  "name": "Maker notebook",
+  "version": "1.0.0",
+  "unit": "steps",
+  "lang": "en",
+  "description": "A lab notebook for a small electronics project: goal, parts, pin table, wiring checks and a build log",
+  "category": "Makers",
+  "author": "Anthorum",
+  "summary": "Notebook for an electronics project: parts, pins, build log",
+  "adds": [
+    "A project page with a parts list",
+    "A pin and wiring table with checks before power",
+    "A build log",
+    "Five steps with dates"
+  ],
+  "permissions": [
+    "Writes notes under projects/maker-notebook/"
+  ]
+}

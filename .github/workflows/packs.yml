@@ -1,0 +1,58 @@
+# Publishes the packs kept in packs/: builds each one, lets the app's own
+# checker read it, attaches it to a release named <id>-<version> and writes
+# its entry in index.json. A pack whose files changed needs a new version.
+name: packs
+on:
+  push:
+    branches: [main]
+    paths: ['packs/**', 'tool/build_packs.py', '.github/workflows/packs.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: packs
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: market
+      - id: app
+        run: echo "tag=$(gh api repos/anthorum/anthorum/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: anthorum/anthorum
+          ref: ${{ steps.app.outputs.tag }}
+          path: app
+      - uses: dart-lang/setup-dart@v1
+      - name: Build and validate
+        run: |
+          python3 market/tool/build_packs.py --out "$PWD/dist"
+          cd app/packages/anthorum_core && dart pub get
+          for pack in "$GITHUB_WORKSPACE"/dist/*.tylogpack; do
+            dart run bin/anthorum.dart pack-validate "$pack"
+          done
+      - name: Release what is new
+        working-directory: market
+        run: |
+          for pack in "$GITHUB_WORKSPACE"/dist/*.tylogpack; do
+            id=$(basename "$pack" .tylogpack)
+            version=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "packs/$id/pack.json")
+            tag="$id-$version"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "$tag is already published"
+            else
+              gh release create "$tag" "$pack" --title "$id $version" \
+                --notes "Built from packs/$id in this repository."
+            fi
+          done
+          python3 tool/build_packs.py --out "$GITHUB_WORKSPACE/dist" --index
+          python3 tool/check_index.py --remote
+          if ! git diff --quiet index.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Packs: update the list"
+            git push
+          fi

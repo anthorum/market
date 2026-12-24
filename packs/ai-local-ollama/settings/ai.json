@@ -1,0 +1,5 @@
+{
+  "connections": [
+    {"id": "ollama", "kind": "openai-compatible", "label": "Ollama", "url": "http://localhost:11434/v1"}
+  ]
+}

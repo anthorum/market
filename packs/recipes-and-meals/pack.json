@@ -1,0 +1,19 @@
+{
+  "id": "recipes-and-meals",
+  "name": "Recipes and meals",
+  "version": "1.0.0",
+  "unit": "steps",
+  "lang": "en",
+  "description": "A kitchen notebook with example recipes, a week plan and a shopping list",
+  "category": "Home",
+  "author": "Anthorum",
+  "summary": "Recipes, a week plan and a shopping list",
+  "adds": [
+    "Three example recipes",
+    "A week plan as a table",
+    "A shopping list you tick off"
+  ],
+  "permissions": [
+    "Writes notes under projects/recipes-and-meals/"
+  ]
+}
