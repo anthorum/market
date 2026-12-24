@@ -1,6 +1,6 @@
 # Anthorum market
 
-The list of extensions for [Anthorum](https://github.com/berlogabob/TypstSeq), and the packs it installs. The app reads `index.json` from this repository in Settings > Extensions > Browse.
+The list of extensions for [Anthorum](https://github.com/anthorum/anthorum), and the packs it installs. The app reads `index.json` from this repository in Settings > Extensions > Browse.
 
 | Kind | What it is | Install | Updates |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Its files are in the app's repository, in `assets/sample_vault/`, so a change to
 
 ## Add your extension
 
-1. Build a `.tylogpack` ([how](https://github.com/berlogabob/TypstSeq/blob/main/docs/modules/README.md)) and attach it, named `<id>.tylogpack`, to a GitHub release of your own public repository.
+1. Build a `.tylogpack` ([how](https://github.com/anthorum/anthorum/blob/main/docs/modules/README.md)) and attach it, named `<id>.tylogpack`, to a GitHub release of your own public repository.
 2. Add an entry to `index.json` here and open a pull request:
 
 ```json

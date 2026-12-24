@@ -18,10 +18,10 @@ jobs:
         with:
           path: market
       - id: app
-        run: echo "tag=$(gh api repos/berlogabob/TypstSeq/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
+        run: echo "tag=$(gh api repos/anthorum/anthorum/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          repository: berlogabob/TypstSeq
+          repository: anthorum/anthorum
           ref: ${{ steps.app.outputs.tag }}
           path: app
       - id: changed
