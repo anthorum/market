@@ -1,0 +1,21 @@
+{
+  "id": "habits",
+  "name": "Habits",
+  "version": "1.0.0",
+  "unit": "habits",
+  "lang": "en",
+  "description": "Daily habits as repeating tasks, with a year of days that fills up as you tick them",
+  "requires": {
+    "app": ">=0.49.2"
+  },
+  "category": "Home",
+  "author": "Anthorum",
+  "summary": "Daily habits with a year of boxes",
+  "adds": [
+    "Four example habits you can change",
+    "A year view that fills as you tick"
+  ],
+  "permissions": [
+    "Writes notes under projects/habits/"
+  ]
+}
