@@ -1,0 +1,20 @@
+{
+  "id": "home-papers",
+  "name": "Home papers",
+  "version": "1.0.0",
+  "unit": "tasks",
+  "lang": "en",
+  "description": "Warranties, contracts, manuals and yearly household tasks in one place",
+  "category": "Home",
+  "author": "Anthorum",
+  "summary": "Warranties, contracts, manuals and yearly tasks",
+  "adds": [
+    "A warranties table",
+    "A contracts and subscriptions table",
+    "A page for manuals and where things are",
+    "Four yearly tasks with dates"
+  ],
+  "permissions": [
+    "Writes notes under projects/home-papers/"
+  ]
+}

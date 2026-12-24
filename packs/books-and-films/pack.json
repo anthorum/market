@@ -1,0 +1,19 @@
+{
+  "id": "books-and-films",
+  "name": "Books and films",
+  "version": "1.0.0",
+  "unit": "items",
+  "lang": "en",
+  "description": "A reading and watching log with a list of what comes next",
+  "category": "Home",
+  "author": "Anthorum",
+  "summary": "Log what you read and watch, and what is next",
+  "adds": [
+    "A log table for books and one for films",
+    "A list of what to read and watch next",
+    "An example book page"
+  ],
+  "permissions": [
+    "Writes notes under projects/books-and-films/"
+  ]
+}

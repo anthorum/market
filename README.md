@@ -14,6 +14,12 @@ Packs hold data only. Nothing in them runs.
 
 Its files are in the app's repository, in `assets/sample_vault/`, so a change to the app and to its example is one pull request with the same checks. The `tutorial` workflow here looks at the newest app release once a day. When the tutorial changed, it builds the pack, publishes it as a release and updates `index.json`.
 
+## Packs kept here
+
+The packs by Anthorum are in `packs/<id>/`: `pack.json` (name, version and how the list shows it), `notes/`, and for an AI setup `settings/ai.json`. All their content is made up. The `packs` workflow builds each one, lets the app's checker read it, publishes it as a release `<id>-<version>` and writes its entry in `index.json`. A change to a pack needs a new `version` in its `pack.json`.
+
+Try it: `python3 tool/build_packs.py` writes the packs to `dist/`.
+
 ## Add your extension
 
 1. Build a `.tylogpack` ([how](https://github.com/anthorum/anthorum/blob/main/docs/modules/README.md)) and attach it, named `<id>.tylogpack`, to a GitHub release of your own public repository.

@@ -1,0 +1,24 @@
+{
+  "id": "ai-local-ollama",
+  "name": "Local AI (Ollama)",
+  "version": "1.0.0",
+  "unit": "steps",
+  "lang": "en",
+  "description": "Adds a connection to an Ollama server on this computer, so AI helpers work without the internet",
+  "requires": {
+    "builtin": [
+      "ai"
+    ]
+  },
+  "category": "AI",
+  "author": "Anthorum",
+  "summary": "AI on your own computer, nothing leaves it",
+  "adds": [
+    "A connection to Ollama in Settings > AI",
+    "A short page with the three steps left to you"
+  ],
+  "permissions": [
+    "Adds one server address to this vault's AI settings",
+    "Carries no keys or passwords"
+  ]
+}

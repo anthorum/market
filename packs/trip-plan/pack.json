@@ -1,0 +1,20 @@
+{
+  "id": "trip-plan",
+  "name": "Trip plan",
+  "version": "1.0.0",
+  "unit": "steps",
+  "lang": "en",
+  "description": "A trip on four pages: things to do before leaving, the days, a packing list and a budget",
+  "category": "Home",
+  "author": "Anthorum",
+  "summary": "Plan a trip: to-dos, days, packing list, budget",
+  "adds": [
+    "Tasks before leaving, with dates from your start day",
+    "A day by day table",
+    "A packing list you tick off",
+    "A budget table"
+  ],
+  "permissions": [
+    "Writes notes under projects/trip-plan/"
+  ]
+}
