@@ -22,6 +22,150 @@
       "sourceTree": "b0121a7ecf2b7f1c99b357b3ca5e6690c192111b"
     },
     {
+      "id": "ai-claude",
+      "kind": "pack",
+      "name": "Claude",
+      "category": "AI",
+      "author": "Anthorum",
+      "summary": "Use Claude for AI helpers, with your own key",
+      "adds": [
+        "A connection to Claude in Settings > AI",
+        "A short page with the three steps left to you"
+      ],
+      "permissions": [
+        "Adds one server address to this vault's AI settings",
+        "Carries no keys or passwords",
+        "When you use it, the text you choose is sent to Anthropic"
+      ],
+      "repo": "anthorum/market",
+      "tag": "ai-claude-1.0.0",
+      "version": "1.0.0",
+      "sha256": "b7e2ff478ff2ad89284d7a5bf6cf018eb8627a68a5e2659e3db7f15d3d9413fd"
+    },
+    {
+      "id": "ai-local-ollama",
+      "kind": "pack",
+      "name": "Local AI (Ollama)",
+      "category": "AI",
+      "author": "Anthorum",
+      "summary": "AI on your own computer, nothing leaves it",
+      "adds": [
+        "A connection to Ollama in Settings > AI",
+        "A short page with the three steps left to you"
+      ],
+      "permissions": [
+        "Adds one server address to this vault's AI settings",
+        "Carries no keys or passwords"
+      ],
+      "repo": "anthorum/market",
+      "tag": "ai-local-ollama-1.0.0",
+      "version": "1.0.0",
+      "sha256": "a2a6c86ec663651f8af8bfbd4ac4a99593d7a0d0b17b6b8e866f425c16dcc1f7"
+    },
+    {
+      "id": "books-and-films",
+      "kind": "pack",
+      "name": "Books and films",
+      "category": "Home",
+      "author": "Anthorum",
+      "summary": "Log what you read and watch, and what is next",
+      "adds": [
+        "A log table for books and one for films",
+        "A list of what to read and watch next",
+        "An example book page"
+      ],
+      "permissions": [
+        "Writes notes under projects/books-and-films/"
+      ],
+      "repo": "anthorum/market",
+      "tag": "books-and-films-1.0.0",
+      "version": "1.0.0",
+      "sha256": "5ba1d72a76e62a14a022aad82b66baeb12ef7ca4ea3cd9298c5bc014dd5c0354"
+    },
+    {
+      "id": "home-papers",
+      "kind": "pack",
+      "name": "Home papers",
+      "category": "Home",
+      "author": "Anthorum",
+      "summary": "Warranties, contracts, manuals and yearly tasks",
+      "adds": [
+        "A warranties table",
+        "A contracts and subscriptions table",
+        "A page for manuals and where things are",
+        "Four yearly tasks with dates"
+      ],
+      "permissions": [
+        "Writes notes under projects/home-papers/"
+      ],
+      "repo": "anthorum/market",
+      "tag": "home-papers-1.0.0",
+      "version": "1.0.0",
+      "sha256": "53bc06dc0b9d362ff58ac187ae0943d1a9b8df01f76cefe326688c23f689b6a8"
+    },
+    {
+      "id": "maker-notebook",
+      "kind": "pack",
+      "name": "Maker notebook",
+      "category": "Makers",
+      "author": "Anthorum",
+      "summary": "Notebook for an electronics project: parts, pins, build log",
+      "adds": [
+        "A project page with a parts list",
+        "A pin and wiring table with checks before power",
+        "A build log",
+        "Five steps with dates"
+      ],
+      "permissions": [
+        "Writes notes under projects/maker-notebook/"
+      ],
+      "repo": "anthorum/market",
+      "tag": "maker-notebook-1.0.0",
+      "version": "1.0.0",
+      "sha256": "5061f90595c2ceace1436bda4cfc8c2aa7412b85483c97881e29e4f398940752"
+    },
+    {
+      "id": "recipes-and-meals",
+      "kind": "pack",
+      "name": "Recipes and meals",
+      "category": "Home",
+      "author": "Anthorum",
+      "summary": "Recipes, a week plan and a shopping list",
+      "adds": [
+        "Three example recipes",
+        "A week plan as a table",
+        "A shopping list you tick off"
+      ],
+      "permissions": [
+        "Writes notes under projects/recipes-and-meals/"
+      ],
+      "repo": "anthorum/market",
+      "tag": "recipes-and-meals-1.0.0",
+      "version": "1.0.0",
+      "sha256": "a835815b8adf74071e2ca15db3f47c706ee6fb1ebc4cdcca339d5cc1557b5741"
+    },
+    {
+      "id": "trip-plan",
+      "kind": "pack",
+      "name": "Trip plan",
+      "category": "Home",
+      "author": "Anthorum",
+      "summary": "Plan a trip: to-dos, days, packing list, budget",
+      "adds": [
+        "Tasks before leaving, with dates from your start day",
+        "A day by day table",
+        "A packing list you tick off",
+        "A budget table"
+      ],
+      "permissions": [
+        "Writes notes under projects/trip-plan/"
+      ],
+      "repo": "anthorum/market",
+      "tag": "trip-plan-1.0.0",
+      "version": "1.0.0",
+      "sha256": "a31196c9b42830e6fe042d2e4523aa11865a316bb559a51408c97c5321b5de06"
+    },
+    {
       "id": "family",
       "kind": "builtin",
       "name": "Family tree",
