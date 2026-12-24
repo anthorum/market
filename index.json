@@ -111,6 +111,25 @@
       "permissions": [
         "Signs in to GitHub when you add a source"
       ]
+    },
+    {
+      "id": "pt-pt-a2b1",
+      "kind": "pack",
+      "name": "Português Europeu A2 → B1",
+      "category": "Classes",
+      "author": "berlogabob",
+      "summary": "72 lessons of European Portuguese with audio, explained in Russian",
+      "adds": [
+        "72 lesson notes with audio",
+        "One task a day, six days a week, from the day you choose"
+      ],
+      "permissions": [
+        "Writes notes under projects/pt-pt-a2b1/ and audio under assets/modules/pt-pt-a2b1/"
+      ],
+      "repo": "anthorum/course-pt-pt",
+      "tag": "v1.3.2",
+      "version": "1.3.2",
+      "sha256": "92fde86fe782699caa01f0c958368a43be65bc42a4560b204225895f4555a018"
     }
   ]
 }
