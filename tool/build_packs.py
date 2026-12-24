@@ -21,6 +21,7 @@ INDEX = ROOT / "index.json"
 REPO = "anthorum/market"
 MANIFEST_KEYS = ("unit", "lang", "description", "requires", "commands")
 ENTRY_KEYS = ("name", "category", "author", "summary", "adds", "permissions")
+FIRST = ("Home", "Classes", "Makers", "AI")
 SINGLE_FILES = ("ontology.json", "settings/ai.json")
 # Words that must never appear in a setup that is shared with everybody.
 SECRET_WORDS = ("key", "token", "secret", "password", "bearer", "auth")
@@ -134,7 +135,19 @@ def with_packs(index, entries):
             len(result),
         )
         result.insert(first, new)
+    # The packs kept here stay together in the order of FIRST: everyday
+    # things before tools, as in the app's Browse.
+    places = [i for i, e in enumerate(result) if e.get("repo") == REPO and e["kind"] == "pack"]
+    ours = sorted((result[i] for i in places), key=_rank)
+    for i, one in zip(places, ours):
+        result[i] = one
     return {**index, "entries": result}
+
+
+def _rank(one):
+    category = one.get("category")
+    place = FIRST.index(category) if category in FIRST else len(FIRST)
+    return (place, one.get("name", ""))
 
 
 def changed_without_version(index, built):

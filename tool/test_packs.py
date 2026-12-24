@@ -96,6 +96,23 @@ class PacksTest(unittest.TestCase):
         twice = with_packs(once, [{"id": "demo", "kind": "pack", "version": "2"}])
         self.assertEqual([e.get("version") for e in twice["entries"]], [None, "2", None])
 
+    def test_everyday_packs_come_before_tools(self):
+        def one(name, category):
+            return {"id": name, "kind": "pack", "repo": build_packs.REPO,
+                    "name": name, "category": category}
+
+        index = {"schema": 1, "entries": [
+            {"id": "t", "kind": "vault", "repo": build_packs.REPO},
+            one("claude", "AI"), one("trip", "Home"),
+            {"id": "family", "kind": "builtin"},
+            {"id": "other", "kind": "pack", "repo": "someone/else"},
+        ]}
+        after = with_packs(index, [one("maker", "Makers"), one("books", "Home")])
+        self.assertEqual(
+            [e["id"] for e in after["entries"]],
+            ["t", "books", "trip", "maker", "claude", "family", "other"],
+        )
+
     def test_a_changed_pack_needs_a_new_version(self):
         with tempfile.TemporaryDirectory() as root:
             built = [build(source(root))]
