@@ -42,6 +42,25 @@
       "sha256": "5ba1d72a76e62a14a022aad82b66baeb12ef7ca4ea3cd9298c5bc014dd5c0354"
     },
     {
+      "id": "habits",
+      "kind": "pack",
+      "name": "Habits",
+      "category": "Home",
+      "author": "Anthorum",
+      "summary": "Daily habits with a year of boxes",
+      "adds": [
+        "Four example habits you can change",
+        "A year view that fills as you tick"
+      ],
+      "permissions": [
+        "Writes notes under projects/habits/"
+      ],
+      "repo": "anthorum/market",
+      "tag": "habits-1.0.0",
+      "version": "1.0.0",
+      "sha256": "fb9f0adc76b4e9a31b4fad6fedcc45949e5ea8e476da741869553fa568297b6c"
+    },
+    {
       "id": "home-papers",
       "kind": "pack",
       "name": "Home papers",
