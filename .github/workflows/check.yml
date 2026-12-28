@@ -24,15 +24,13 @@ jobs:
           path: market
       - id: app
         run: echo "tag=$(gh api repos/anthorum/anthorum/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        with:
-          repository: anthorum/anthorum
-          ref: ${{ steps.app.outputs.tag }}
-          path: app
-      - uses: dart-lang/setup-dart@v1
       - run: |
           python3 market/tool/build_packs.py --out "$PWD/dist"
-          cd app/packages/anthorum_core && dart pub get
+          # The release's own command line tool: its source needs Flutter.
+          gh release download "${{ steps.app.outputs.tag }}" --repo anthorum/anthorum \
+            --pattern 'anthorum-cli-linux-x64.tar.gz*'
+          echo "$(cut -d' ' -f1 anthorum-cli-linux-x64.tar.gz.sha256)  anthorum-cli-linux-x64.tar.gz" | sha256sum -c
+          mkdir cli && tar xzf anthorum-cli-linux-x64.tar.gz -C cli
           for pack in "$GITHUB_WORKSPACE"/dist/*.tylogpack; do
-            dart run bin/anthorum.dart pack-validate "$pack"
+            cli/anthorum pack-validate "$pack"
           done
