@@ -36,19 +36,22 @@ jobs:
           fi
           version=${TAG#v}; version=${version%%+*}
           { echo "tree=$tree"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
-      - uses: dart-lang/setup-dart@v1
-        if: steps.changed.outputs.tree
       - if: steps.changed.outputs.tree
         env:
           TREE: ${{ steps.changed.outputs.tree }}
           VERSION: ${{ steps.changed.outputs.version }}
+          TAG: ${{ steps.app.outputs.tag }}
         run: |
           pack="$PWD/anthorum-tutorial.tylogpack"
           tag="anthorum-tutorial-$VERSION"
-          (cd app/packages/anthorum_core && dart pub get &&
-            dart run bin/anthorum.dart pack-vault ../../assets/sample_vault \
-              anthorum-tutorial "Tutorial" "$VERSION" "$pack" \
-              --requires-app ">=$VERSION")
+          # The release's own command line tool: its source needs Flutter.
+          gh release download "$TAG" --repo anthorum/anthorum \
+            --pattern 'anthorum-cli-linux-x64.tar.gz*'
+          echo "$(cut -d' ' -f1 anthorum-cli-linux-x64.tar.gz.sha256)  anthorum-cli-linux-x64.tar.gz" | sha256sum -c
+          mkdir cli && tar xzf anthorum-cli-linux-x64.tar.gz -C cli
+          cli/anthorum pack-vault app/assets/sample_vault \
+            anthorum-tutorial "Tutorial" "$VERSION" "$pack" \
+            --requires-app ">=$VERSION"
           cd market
           python3 tool/add_tutorial.py "$pack" "$VERSION" "$tag" "$TREE"
           gh release create "$tag" "$pack" --title "Tutorial $VERSION" \
