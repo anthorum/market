@@ -61,12 +61,16 @@ class Phone:
     def press(self, *labels, seconds=20):
         end = time.time() + seconds
         while time.time() < end:
-            for node in self.nodes():
+            before = self.nodes()
+            for node in before:
                 if node.get("text") in labels:
                     x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
                     self.shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-                    time.sleep(1)
-                    return
+                    time.sleep(2)
+                    # A busy emulator can lose a press: the screen is then the same.
+                    if self.text() != "\n".join(n.get("text") for n in before if n.get("text")):
+                        return
+                    break
             time.sleep(1)
         self.shot("missing")
         raise AssertionError(f"{self.name}: no button {labels}; screen says:\n{self.text()}")
