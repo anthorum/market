@@ -208,6 +208,6 @@ if __name__ == "__main__":
             log = phone.adb("logcat", "-d", "-v", "time", check=False)
             SHOTS.mkdir(exist_ok=True)
             (SHOTS / f"{phone.name}.log").write_text(log)
-            ours = [l for l in log.splitlines() if re.search(r"/BluetoothTest|AndroidRuntime: |[WE]/bt_|[WE]/bluetooth|l2c", l)]
+            ours = [l for l in log.splitlines() if re.search(r"/BluetoothTest|AndroidRuntime: ", l)]
             print(f"--- {phone.name}: {phone.text()}\n" + "\n".join(l[:200] for l in ours[-150:]))
     print("passed")

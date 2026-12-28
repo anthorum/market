@@ -195,17 +195,13 @@ class Bench(
     }
 
     private fun serve(link: Link): End {
-        var received = 0
+        val counter = Counter(link)
         while (true) {
             val frame = link.receive()
             when (frame.type) {
                 HELLO -> link.send(HELLO, about())
                 STEP -> onStep(Step.entries[frame.body[0].toInt()])
-                DATA -> received += frame.body.size
-                END -> {
-                    link.send(ACK, ByteBuffer.allocate(4).putInt(received).array())
-                    received = 0
-                }
+                DATA, END -> counter.take(frame)
                 PULL -> frame.ints().let { stream(link, it.getInt(), it.getInt().toLong()) }
                 SCREEN -> link.send(SCREEN, byteArrayOf(if (power.isInteractive) 1 else 0))
                 RESULT -> onResult(JSONObject(String(frame.body)))
@@ -230,15 +226,48 @@ class Bench(
         .put("visible", adapter.scanMode == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE)
         .toString().toByteArray()
 
-    private fun stream(link: Link, size: Int, capMs: Long) {
+    /** The receiving side: says every few pieces, and at the end, how much has come. */
+    private class Counter(private val link: Link) {
+        private var total = 0
+        private var said = 0
+
+        /** The whole size at the end of the data, null before. */
+        fun take(frame: Frame): Int? {
+            total += frame.body.size
+            val end = frame.type == END
+            if (end || total - said >= WINDOW / 4) {
+                link.send(if (end) ACK else SO_FAR, ByteBuffer.allocate(4).putInt(total).array())
+                said = total
+            }
+            if (!end) return null
+            return total.also {
+                total = 0
+                said = 0
+            }
+        }
+    }
+
+    /**
+     * Sends until [size] or [capMs] is reached and returns what arrived. Android
+     * takes a whole megabyte at once into its own buffers; so only a [WINDOW]
+     * is on its way, or the time limit would say nothing about the radio.
+     */
+    private fun stream(link: Link, size: Int, capMs: Long): Int {
         val end = now() + capMs
-        var left = size
-        while (left > 0 && now() < end) {
-            val part = minOf(left, CHUNK)
+        var sent = 0
+        var arrived = 0
+        while (sent < size && now() < end) {
+            val part = minOf(size - sent, CHUNK)
             link.send(DATA, if (part == CHUNK) noise else noise.copyOf(part))
-            left -= part
+            sent += part
+            while (sent - arrived >= WINDOW) arrived = link.expect(SO_FAR).ints().getInt()
         }
         link.send(END)
+        while (true) {
+            val frame = link.receive()
+            if (frame.type == ACK) return frame.ints().getInt()
+            if (frame.type != SO_FAR) throw IOException("expected the end, got ${frame.type}")
+        }
     }
 
     // Connections.
@@ -500,27 +529,24 @@ class Bench(
 
         private fun push(over: Link, size: Int, capMs: Long): Pair<Int, Long> = within(capMs + 60_000, over) {
             val start = now()
-            stream(over, size, capMs)
-            val received = over.expect(ACK).ints().getInt()
-            received to now() - start
+            val arrived = stream(over, size, capMs)
+            arrived to now() - start
         }
 
         private fun pull(over: Link, size: Int, capMs: Long): Pair<Int, Long> = within(capMs + 60_000, over) {
             val start = now()
             over.send(PULL, ByteBuffer.allocate(8).putInt(size).putInt(capMs.toInt()).array())
-            var received = 0
-            while (true) {
-                val frame = over.receive()
-                if (frame.type == END) break
-                received += frame.body.size
-            }
-            received to now() - start
+            val counter = Counter(over)
+            var total: Int? = null
+            while (total == null) total = counter.take(over.receive())
+            total to now() - start
         }
     }
 
     private companion object {
         val SERVICE: UUID = UUID.fromString("6b0f3a52-8a1e-4c0b-9b7d-2f6f2a51c1d4")
         const val CHUNK = 4_000
+        const val WINDOW = 48_000
         const val LOOK_MS = 120_000L
         const val REFIND_MS = 60_000L
         const val SCREENS_MS = 120_000L
@@ -530,6 +556,7 @@ class Bench(
         const val DATA = 'D'
         const val END = 'E'
         const val ACK = 'A'
+        const val SO_FAR = 'K'
         const val PULL = 'P'
         const val SCREEN = 'Q'
         const val RESULT = 'F'

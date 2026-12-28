@@ -44,7 +44,7 @@ class Link(private val socket: BluetoothSocket, private val gatt: BluetoothGatt?
     private val output = socket.outputStream
 
     fun send(type: Char, body: ByteArray = ByteArray(0)) = synchronized(output) {
-        Log.i(TAG, "send $type ${body.size}")
+        if (type !in "DK") Log.i(TAG, "send $type ${body.size}")
         output.write(ByteBuffer.allocate(5 + body.size).put(type.code.toByte()).putInt(body.size).put(body).array())
     }
 
@@ -53,7 +53,7 @@ class Link(private val socket: BluetoothSocket, private val gatt: BluetoothGatt?
         val size = input.readInt()
         if (size !in 0..65536) throw IOException("bad frame")
         val body = ByteArray(size).also { input.readFully(it) }
-        Log.i(TAG, "got $type $size")
+        if (type !in "DK") Log.i(TAG, "got $type $size")
         return Frame(type, body)
     }
 
