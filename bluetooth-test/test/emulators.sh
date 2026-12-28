@@ -15,6 +15,8 @@ for n in $(seq "$count"); do
   nohup "$ANDROID_HOME/emulator/emulator" -avd "phone$n" -port $port -no-window -no-audio -no-boot-anim \
     -no-snapshot -memory 3072 -cores 2 -gpu swiftshader_indirect >"emulator$n.log" 2>&1 &
 done
+export PATH=$ANDROID_HOME/platform-tools:$PATH
+[ -z "${GITHUB_PATH:-}" ] || echo "$ANDROID_HOME/platform-tools" >>"$GITHUB_PATH"
 for n in $(seq "$count"); do
   serial=emulator-$((5552 + n * 2))
   timeout 600 adb -s "$serial" wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done' || {
