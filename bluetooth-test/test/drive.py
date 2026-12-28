@@ -209,5 +209,5 @@ if __name__ == "__main__":
             SHOTS.mkdir(exist_ok=True)
             (SHOTS / f"{phone.name}.log").write_text(log)
             ours = [l for l in log.splitlines() if re.search(r"/BluetoothTest|AndroidRuntime: ", l)]
-            print(f"--- {phone.name}: {phone.text()}\n" + "\n".join(l[:200] for l in ours[-150:]))
+            print(f"--- {phone.name}: {phone.text()}\n" + "\n".join(l[:200] for l in ours[-400:]))
     print("passed")

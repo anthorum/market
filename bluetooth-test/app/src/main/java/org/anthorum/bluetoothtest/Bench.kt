@@ -30,6 +30,7 @@ enum class Step(val text: String) {
     FIND_CLASSIC("Looking for the other phone with classic Bluetooth…"),
     SEND_LOW("Sending a page and a picture with Low Energy…"),
     SEND_CLASSIC("Sending a page and a picture with classic Bluetooth…"),
+    AGAIN("The connection broke.\n\nThe phones look for each other again…"),
     SCREENS_OFF("Now turn both screens off with the power button.\n\nBoth phones buzz when the test is done, after one or two minutes."),
     MEASURE_OFF("Measuring with the screens off…\n\nPlease leave both screens off until the phones buzz."),
 }
@@ -176,14 +177,24 @@ class Bench(
 
     // The phone that answers.
 
-    private enum class End { AGAIN, DONE }
+    private enum class End { AGAIN, BROKEN, DONE }
 
     private fun follow(first: Link) {
         var link = first
         while (true) {
             advertiser.stop()
-            if (serve(link) == End.DONE) return
-            val until = now() + REFIND_MS + 30_000
+            val end = try {
+                serve(link)
+            } catch (error: IOException) {
+                halted?.let { throw it }
+                Log.w(TAG, "connection broke", error)
+                onStep(Step.AGAIN)
+                link.close()
+                advertiser.start(Mark(id, port, 0))
+                End.BROKEN
+            }
+            if (end == End.DONE) return
+            val until = now() + if (end == End.BROKEN) RECOVER_MS + 20_000 else REFIND_MS + 30_000
             while (true) {
                 val event = next(until) ?: throw Halt(Problem.LOST)
                 if (event is Incoming) {
@@ -385,7 +396,7 @@ class Bench(
             publish()
 
             step(Step.SEND_LOW)
-            send(link, on, "low")
+            sendLow(on)
             on.put("fastRadio", lowConnection?.fastRadio == true)
             publish()
             if (classicDevice != null) {
@@ -432,7 +443,7 @@ class Bench(
                 step(Step.MEASURE_OFF)
                 Thread.sleep(5_000)
                 findLow(off, 3)
-                send(link, off, "low")
+                sendLow(off)
                 if (classicDevice != null) classic(off)
                 if (!screensOff()) {
                     result.put("offNote", "A screen came on during the part with the screens off.")
@@ -476,7 +487,7 @@ class Bench(
                 val start = now()
                 scanner.start()
                 val seen = try {
-                    waitFor(start + REFIND_MS)
+                    waitFor(start + REFIND_MS, round)
                 } finally {
                     scanner.stop()
                 }
@@ -493,7 +504,7 @@ class Bench(
             part.put("lowConnect", connects.sorted()[times / 2])
         }
 
-        private fun waitFor(until: Long): Seen? {
+        private fun waitFor(until: Long, round: Int): Seen? {
             while (true) {
                 val event = next(until) ?: return null
                 if (event is Seen && event.mark.id == other && event.mark.round == round) return event
@@ -514,7 +525,32 @@ class Bench(
                 return
             }
             part.put("classicConnect", now() - start)
-            data.use { send(it, part, "classic") }
+            try {
+                data.use { send(it, part, "classic") }
+            } catch (error: IOException) {
+                // What was measured stays, and the commands have their own link.
+                halted?.let { throw it }
+                Log.w(TAG, "classic data", error)
+            }
+        }
+
+        private fun sendLow(part: JSONObject) {
+            try {
+                send(link, part, "low")
+            } catch (error: IOException) {
+                halted?.let { throw it }
+                Log.w(TAG, "Low Energy data", error)
+                onStep(Step.AGAIN)
+                link.close()
+                events.removeIf { it is Seen }
+                scanner.start()
+                val seen = try {
+                    waitFor(now() + RECOVER_MS, 0)
+                } finally {
+                    scanner.stop()
+                } ?: throw error
+                link = connectLow(seen.device, seen.mark)
+            }
         }
 
         /** A page five times, then a picture in both directions, ten seconds at most each. */
@@ -522,18 +558,20 @@ class Bench(
             val pages = List(5) { push(over, PAGE_BYTES, 20_000).second }
             part.put("${kind}Page", pages.sorted()[2])
             val there = push(over, PICTURE_BYTES / 2, 10_000)
+            part.put("${kind}Rate", rate(there.first, there.second))
             val back = pull(over, PICTURE_BYTES / 2, 10_000)
-            val ms = there.second + back.second
-            part.put("${kind}Rate", (there.first + back.first) * 8_000.0 / ms.coerceAtLeast(1))
+            part.put("${kind}Rate", rate(there.first + back.first, there.second + back.second))
         }
 
-        private fun push(over: Link, size: Int, capMs: Long): Pair<Int, Long> = within(capMs + 60_000, over) {
+        private fun rate(bytes: Int, ms: Long) = bytes * 8_000.0 / ms.coerceAtLeast(1)
+
+        private fun push(over: Link, size: Int, capMs: Long): Pair<Int, Long> = within(capMs + 40_000, over) {
             val start = now()
             val arrived = stream(over, size, capMs)
             arrived to now() - start
         }
 
-        private fun pull(over: Link, size: Int, capMs: Long): Pair<Int, Long> = within(capMs + 60_000, over) {
+        private fun pull(over: Link, size: Int, capMs: Long): Pair<Int, Long> = within(capMs + 40_000, over) {
             val start = now()
             over.send(PULL, ByteBuffer.allocate(8).putInt(size).putInt(capMs.toInt()).array())
             val counter = Counter(over)
@@ -546,9 +584,10 @@ class Bench(
     private companion object {
         val SERVICE: UUID = UUID.fromString("6b0f3a52-8a1e-4c0b-9b7d-2f6f2a51c1d4")
         const val CHUNK = 4_000
-        const val WINDOW = 48_000
+        const val WINDOW = 32_000
         const val LOOK_MS = 120_000L
         const val REFIND_MS = 60_000L
+        const val RECOVER_MS = 40_000L
         const val SCREENS_MS = 120_000L
 
         const val HELLO = 'H'

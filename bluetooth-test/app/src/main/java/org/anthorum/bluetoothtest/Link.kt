@@ -44,16 +44,18 @@ class Link(private val socket: BluetoothSocket, private val gatt: BluetoothGatt?
     private val output = socket.outputStream
 
     fun send(type: Char, body: ByteArray = ByteArray(0)) = synchronized(output) {
-        if (type !in "DK") Log.i(TAG, "send $type ${body.size}")
+        if (type != 'D') Log.i(TAG, "send $type ${body.size}")
         output.write(ByteBuffer.allocate(5 + body.size).put(type.code.toByte()).putInt(body.size).put(body).array())
     }
 
     fun receive(): Frame {
         val type = input.readByte().toInt().toChar()
         val size = input.readInt()
+        // Android ends a closed Low Energy channel with a few stray bytes.
+        if (type !in 'A'..'Z') throw IOException("closed")
         if (size !in 0..65536) throw IOException("bad frame")
         val body = ByteArray(size).also { input.readFully(it) }
-        if (type !in "DK") Log.i(TAG, "got $type $size")
+        if (type != 'D') Log.i(TAG, "got $type $size")
         return Frame(type, body)
     }
 

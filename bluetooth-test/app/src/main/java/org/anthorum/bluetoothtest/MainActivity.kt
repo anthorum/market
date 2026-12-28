@@ -71,7 +71,8 @@ class MainActivity : Activity() {
         }
         when {
             step != null -> {
-                text("Step ${step.ordinal + 1} of ${Step.entries.size}", 14f)
+                val steps = Step.entries - Step.AGAIN
+                if (step in steps) text("Step ${steps.indexOf(step) + 1} of ${steps.size}", 14f)
                 text(step.text, 22f)
                 page.addView(ProgressBar(this), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                     gravity = Gravity.CENTER_HORIZONTAL
