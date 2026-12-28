@@ -54,7 +54,8 @@ class Phone:
                 if text in seen:
                     print(f"  {self.name}: {text!r}", flush=True)
                     return text
-            time.sleep(1)
+            # Reading the screen is heavy, and a starved made-up radio breaks off.
+            time.sleep(5 if seconds > 60 else 1)
         self.shot("missing")
         raise AssertionError(f"{self.name}: none of {wanted} after {seconds} s; screen says:\n{seen}")
 
@@ -82,7 +83,7 @@ class Phone:
     def fresh(self, apk):
         self.adb("uninstall", APP, check=False)
         self.adb("install", apk)
-        self.shell("svc power stayon true; settings put global window_animation_scale 0; input keyevent 82", check=False)
+        self.shell("svc power stayon true; settings put global window_animation_scale 0; settings put global animator_duration_scale 0; input keyevent 82", check=False)
         self.open()
 
     def open(self):
@@ -208,6 +209,6 @@ if __name__ == "__main__":
             log = phone.adb("logcat", "-d", "-v", "time", check=False)
             SHOTS.mkdir(exist_ok=True)
             (SHOTS / f"{phone.name}.log").write_text(log)
-            ours = [l for l in log.splitlines() if re.search(r"/BluetoothTest|AndroidRuntime: ", l)]
+            ours = [l for l in log.splitlines() if re.search(r"/BluetoothTest|AndroidRuntime: |F/|Abort message|HCI.*[Tt]imeout|timed out", l)]
             print(f"--- {phone.name}: {phone.text()}\n" + "\n".join(l[:200] for l in ours[-400:]))
     print("passed")
