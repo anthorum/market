@@ -45,3 +45,5 @@ Try it: `python3 tool/build_packs.py` writes the packs to `dist/`.
 The check downloads the pack and compares it with the entry. A new version is a new pull request that changes `tag`, `version` and `sha256`, so what Browse installs has always been reviewed. Someone who already installed your pack is also offered newer releases from your own repository.
 
 Try it first: `python3 tool/check_index.py --remote`.
+
+`bluetooth-test/` is no extension: it is a small app that measures Bluetooth between two phones (its own README).

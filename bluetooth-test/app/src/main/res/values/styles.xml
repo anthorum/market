@@ -1,0 +1,7 @@
+<resources>
+    <bool name="light">true</bool>
+    <style name="Theme.Test" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:statusBarColor">?android:attr/colorBackground</item>
+        <item name="android:windowLightStatusBar">@bool/light</item>
+    </style>
+</resources>
