@@ -26,8 +26,8 @@ class Phone:
     def adb(self, *args, check=True, binary=False):
         done = subprocess.run(["adb", "-s", self.serial, *args], capture_output=True, timeout=120)
         if check and done.returncode:
-            raise RuntimeError(f"{args}: {done.stdout.decode()}{done.stderr.decode()}")
-        return done.stdout if binary else done.stdout.decode()
+            raise RuntimeError(f"{args}: {done.stdout!r}{done.stderr!r}")
+        return done.stdout if binary else done.stdout.decode(errors="replace")
 
     def shell(self, command, check=True):
         return self.adb("shell", command, check=check)
@@ -208,5 +208,6 @@ if __name__ == "__main__":
             log = phone.adb("logcat", "-d", "-v", "time", check=False)
             SHOTS.mkdir(exist_ok=True)
             (SHOTS / f"{phone.name}.log").write_text(log)
-            print(f"--- {phone.name}\n" + "\n".join([l for l in log.splitlines() if "BluetoothTest" in l or "AndroidRuntime: " in l][-60:]))
+            ours = [l for l in log.splitlines() if re.search(r"/BluetoothTest|AndroidRuntime: |[WE]/bt_|[WE]/bluetooth|l2c", l)]
+            print(f"--- {phone.name}: {phone.text()}\n" + "\n".join(l[:200] for l in ours[-150:]))
     print("passed")
