@@ -26,8 +26,8 @@ class Report(private val data: JSONObject) {
     private fun speed(rate: Double?): String = if (rate == null) "" else ", ${(rate / 1_000).toInt()} kbit/s"
 
     fun verdict(): String {
-        val low = on.number("lowRate")
-        val classic = on.number("classicRate")
+        val low = on.number("lowRate") ?: off?.number("lowRate")
+        val classic = on.number("classicRate") ?: off?.number("classicRate")
         return when {
             low == null && classic == null -> "The phones found each other, but the test stopped before a speed was measured."
             classic == null -> "Low Energy works: a picture takes about ${picture(low)}. Classic was not measured."
