@@ -16,10 +16,10 @@
         "Opens as its own vault and never touches your notes"
       ],
       "repo": "anthorum/market",
-      "tag": "anthorum-tutorial-0.50.0",
-      "version": "0.50.0",
-      "sha256": "9215b85e21a695d60560c84b5daf011e41ac0e4b68fbda0c19ba20cf5ef4a560",
-      "sourceTree": "991671c7bb37e0e7da2c58de96ff5be3c0451730"
+      "tag": "anthorum-tutorial-0.51.0",
+      "version": "0.51.0",
+      "sha256": "c6ef4157d1d653e7d24e8a2a3fcddf430a46d4c57fe4a0ebb7994771a1848aba",
+      "sourceTree": "26da080dab7053962f62d5c30834b4e045d2c493"
     },
     {
       "id": "books-and-films",
