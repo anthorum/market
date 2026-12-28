@@ -1,0 +1,86 @@
+name: bluetooth test app
+on:
+  push:
+    paths:
+      - 'bluetooth-test/**'
+      - '.github/workflows/bluetooth-test.yml'
+permissions:
+  contents: read
+concurrency:
+  group: bluetooth-test-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: bluetooth-test
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17', cache: gradle}
+      # One key for all builds, or a newer build would not install over an older one.
+      - id: key
+        uses: actions/cache@v4
+        with:
+          path: bluetooth-test/test.keystore
+          key: bluetooth-test-key-1
+      - if: steps.key.outputs.cache-hit != 'true'
+        run: >
+          keytool -genkeypair -keystore test.keystore -storepass bluetooth-test -keypass bluetooth-test
+          -alias test -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Bluetooth test"
+      - run: ./gradlew --no-daemon :app:lintRelease :app:assembleRelease
+        env:
+          TEST_KEYSTORE: ${{ github.workspace }}/bluetooth-test/test.keystore
+      - run: |
+          cp app/build/outputs/apk/release/app-release.apk bluetooth-test.apk
+          tool=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tool/apksigner" verify --print-certs bluetooth-test.apk
+          "$tool/aapt2" dump badging bluetooth-test.apk | grep -E "^(package|sdkVersion|targetSdk|uses-permission)"
+          ls -l bluetooth-test.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: bluetooth-test/bluetooth-test.apk}
+  alone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {api: [33, 36]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: bluetooth-test}
+      - run: test/emulators.sh ${{ matrix.api }} 1
+      - run: python3 -u test/drive.py alone bluetooth-test.apk emulator-5554
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'alone-${{ matrix.api }}', path: bluetooth-test/shots}
+  pair:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: bluetooth-test}
+      - run: test/emulators.sh 34 2
+      - run: python3 -u test/drive.py pair bluetooth-test.apk emulator-5554 emulator-5556
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: pair, path: bluetooth-test/shots}
+  publish:
+    needs: [build, alone, pair]
+    if: contains(github.event.head_commit.message, '[publish test app]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: bluetooth-test}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create bluetooth-test-1 bluetooth-test.apk --prerelease --latest=false
+          --target "$GITHUB_SHA" --title "Bluetooth test 1" --notes-file RELEASE.md

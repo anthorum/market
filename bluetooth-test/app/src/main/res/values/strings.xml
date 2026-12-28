@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Bluetooth test</string>
+    <color name="icon_back">#1F4E79</color>
+</resources>
