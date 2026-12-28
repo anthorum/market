@@ -53,6 +53,13 @@ jobs:
         with: {name: apk, path: bluetooth-test}
       - run: test/emulators.sh ${{ matrix.api }} 1
       - run: python3 -u test/drive.py alone bluetooth-test.apk emulator-5554
+      - name: Pictures, small, in the log too
+        if: always()
+        run: |
+          sudo apt-get install -yq imagemagick >/dev/null
+          for f in shots/*.png; do
+            echo "PICTURE $(basename "$f") $(convert "$f" -resize 360x -quality 60 jpg:- | base64 -w0)"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: 'alone-${{ matrix.api }}', path: bluetooth-test/shots}
@@ -66,6 +73,13 @@ jobs:
         with: {name: apk, path: bluetooth-test}
       - run: test/emulators.sh 34 2
       - run: python3 -u test/drive.py pair bluetooth-test.apk emulator-5554 emulator-5556
+      - name: Pictures, small, in the log too
+        if: always()
+        run: |
+          sudo apt-get install -yq imagemagick >/dev/null
+          for f in shots/*.png; do
+            echo "PICTURE $(basename "$f") $(convert "$f" -resize 360x -quality 60 jpg:- | base64 -w0)"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: pair, path: bluetooth-test/shots}
