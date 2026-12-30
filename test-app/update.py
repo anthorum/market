@@ -42,7 +42,11 @@ def tap(rx):
     a, b, c, d = hit[1]
     su(f"input tap {(a + c) // 2} {(b + d) // 2}"); time.sleep(2)
 
-def start(): su(f"monkey -p {APP} 1"); time.sleep(12)
+def crashes(): return "\n".join(l[19:300] for l in su("logcat -b crash -d").splitlines()[:60])
+def start():
+    su(f"monkey -p {APP} 1"); time.sleep(12)
+    if not su(f"pidof {APP}").strip():
+        check("the app runs", False); print(crashes()); sys.exit(1)
 def stop(): su("input keyevent HOME"); time.sleep(3); su(f"am force-stop {APP}"); time.sleep(1)
 def install(where):
     out = subprocess.run(["adb", "install", "-r", where], capture_output=True, text=True)
@@ -63,6 +67,8 @@ if not check("one vault", len(found) == 1): sys.exit(1)
 vault = found[0].rsplit("/", 1)[0]
 helper = "anthorum" if "anthorum.typ" in su(f"ls {vault}/_system") else "tylog"
 stop()
+start(); stop()
+label = su(f"stat -c %C {vault}/_system").strip(); print(label)
 
 def note(path, id_, kind, body, of=""):
     props = f', properties: (part_of: ("[[{of}|{of}]]",))' if of else ""
@@ -76,7 +82,7 @@ for i in (1, 2, 3):
     note(f"notes/books/Garden manual/0{i} Part.typ", f"Garden part {i}", "chapter",
          "\n\n".join(f"Paragraph {n} of part {i}, about soil and seeds." for n in range(60)), "Garden manual")
 owner = su(f"stat -c %u:%g {vault}").strip()
-su(f"chown -R {owner} {vault}; restorecon -R {vault}")
+su(f"chown -R {owner} {vault}; chcon -R {label} {vault}"); print(su(f"ls -laZ {vault}")[:900])
 start(); time.sleep(10)
 tap("^Library"); shot("old-library")
 check("0.53.0 shows the book", find("Garden manual"))
@@ -110,7 +116,6 @@ if find("Start reading", tries=5):
     tap("^Continue"); time.sleep(2); shot("continued")
     check("Continue is not at the start", not find("Paragraph 0 of part 1", tries=2))
 elif version()[0][0] != "0.53.0": check("Start reading is there", False)
-crash = su("logcat -b crash -d")
-check("no crash", APP not in crash)
+check(f"no crash {crashes()}", APP not in crashes())
 print("FAILED" if failed else "ALL OK", failed)
 sys.exit(1 if failed else 0)

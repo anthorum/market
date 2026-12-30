@@ -3,7 +3,7 @@
 name: reading test app
 on:
   push:
-    paths: ['test-app/**', '.github/workflows/reading-test.yml']
+    paths: ['test-app/commit', 'test-app/tag']
 permissions:
   contents: read
 concurrency:
