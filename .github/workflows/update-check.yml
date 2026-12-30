@@ -48,7 +48,7 @@ jobs:
           wait %2 || true
           sleep 15
           adb root; sleep 3; adb wait-for-device
-          python3 -u test-app/update.py
+          ANDROID_SERIAL=emulator-5554 FILES_ONLY=1 python3 -u test-app/update.py
   publish:
     needs: check
     if: contains(github.event.head_commit.message, '[publish signed app]')

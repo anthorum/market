@@ -1,10 +1,15 @@
 """Published version with notes, then the update over it: the same notes, and a
 book read and continued after the app was killed. Exits 1 on any difference."""
-import base64, re, subprocess, sys, time, xml.etree.ElementTree as ET
+import base64, os, re, shutil, subprocess, sys, time, xml.etree.ElementTree as ET
 
 APP = "org.anthorum.app"
 DATA = f"/data/data/{APP}"
 failed = []
+# ARM code crashes in the translator of an x86 emulator, also the published
+# version: there only the files are compared. The rest needs an ARM emulator.
+FILES_ONLY = "FILES_ONLY" in os.environ
+if not os.environ.get("ANDROID_SERIAL", "").startswith("emulator-"):
+    sys.exit("Set ANDROID_SERIAL to an emulator: this script never touches a phone.")
 
 def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace").stdout
 def su(c): return adb("shell", c)
@@ -27,8 +32,10 @@ def find(rx, tries=12):
 
 def shot(tag):
     raw = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
-    small = subprocess.run(["convert", "-", "-resize", "300x", "-quality", "55", "jpg:-"], input=raw, capture_output=True).stdout
-    print(f"PICTURE {tag} {base64.b64encode(small).decode()}")
+    open(f"{tag}.png", "wb").write(raw)
+    if shutil.which("convert"):
+        small = subprocess.run(["convert", "-", "-resize", "300x", "-quality", "55", "jpg:-"], input=raw, capture_output=True).stdout
+        print(f"PICTURE {tag} {base64.b64encode(small).decode()}")
 
 def check(what, ok):
     print("OK  " if ok else "FAIL", what)
@@ -45,7 +52,7 @@ def tap(rx):
 def crashes(): return "\n".join(l[19:300] for l in su("logcat -b crash -d").splitlines()[:60])
 def start():
     su(f"monkey -p {APP} 1"); time.sleep(12)
-    if not su(f"pidof {APP}").strip():
+    if not FILES_ONLY and not su(f"pidof {APP}").strip():
         check("the app runs", False); print(crashes()); sys.exit(1)
 def stop(): su("input keyevent HOME"); time.sleep(3); su(f"am force-stop {APP}"); time.sleep(1)
 def install(where):
@@ -67,7 +74,6 @@ if not check("one vault", len(found) == 1): sys.exit(1)
 vault = found[0].rsplit("/", 1)[0]
 helper = "anthorum" if "anthorum.typ" in su(f"ls {vault}/_system") else "tylog"
 stop()
-start(); stop()
 label = su(f"stat -c %C {vault}/_system").strip(); print(label)
 
 def note(path, id_, kind, body, of=""):
@@ -83,10 +89,11 @@ for i in (1, 2, 3):
          "\n\n".join(f"Paragraph {n} of part {i}, about soil and seeds." for n in range(60)), "Garden manual")
 owner = su(f"stat -c %u:%g {vault}").strip()
 su(f"chown -R {owner} {vault}; chcon -R {label} {vault}"); print(su(f"ls -laZ {vault}")[:900])
-start(); time.sleep(10)
-tap("^Library"); shot("old-library")
-check("0.53.0 shows the book", find("Garden manual"))
-stop()
+if not FILES_ONLY:
+    start(); time.sleep(10)
+    tap("^Library"); shot("old-library")
+    check("0.53.0 shows the book", find("Garden manual"))
+    stop()
 before = files(); print(len(before), "files before")
 vaults = su(f"find {DATA} -name vaults.json -exec sha256sum {{}} +")
 
@@ -94,6 +101,9 @@ install("new/anthorum-android.apk")
 print(version())
 check("no file changed by the installation", files() == before)
 check("the list of vaults is the same", su(f"find {DATA} -name vaults.json -exec sha256sum {{}} +") == vaults)
+if FILES_ONLY:
+    print("FAILED" if failed else "ALL OK, files only", failed)
+    sys.exit(1 if failed else 0)
 start(); time.sleep(10)
 shot("new-start")
 check("no first start again", not find("^Start writing", tries=1))
