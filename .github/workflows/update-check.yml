@@ -1,0 +1,66 @@
+# TEST BRANCH ONLY, not merged: takes the signed Android app that a run of
+# anthorum/anthorum's release.yml built (test-app/run), and installs it over the
+# published version on an emulator with made-up notes.
+name: update check
+on:
+  push:
+    paths: ['test-app/run', 'test-app/update.py', '.github/workflows/update-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: update-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take the signed app and the published one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$(cat test-app/run)" -R anthorum/anthorum -n anthorum-android -D new
+          (cd new && echo "$(cat anthorum-android.apk.sha256)  anthorum-android.apk" | sha256sum -c)
+          gh release download v0.53.0+240 -R anthorum/anthorum -p anthorum-android.apk -D old
+      - name: Same app, same key
+        run: |
+          tool=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for v in old new; do
+            "$tool/aapt2" dump badging $v/anthorum-android.apk | grep "^package"
+            "$tool/apksigner" verify --print-certs $v/anthorum-android.apk | grep "certificate SHA-256" | tee $v.cert
+          done
+          cmp old.cert new.cert
+          grep -q acde2cbfcfc98f4a39319703f4f6707c3c612abe9b6c2460a204b0c07fc5f4d7 new.cert
+      - name: Emulator
+        run: |
+          image="system-images;android-34;google_apis;x86_64"
+          export ANDROID_AVD_HOME=$HOME/.android/avd PATH=$ANDROID_HOME/platform-tools:$PATH
+          mkdir -p "$ANDROID_AVD_HOME"; sudo chmod 666 /dev/kvm
+          tools=$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | "$tools/sdkmanager" --install emulator platform-tools "$image" >/dev/null || true
+          echo no | "$tools/avdmanager" create avd --force -n phone -k "$image" -d pixel_6 >/dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
+            -memory 4096 -cores 4 -gpu swiftshader_indirect >emulator.log 2>&1 &
+          (sudo apt-get install -yq imagemagick >/dev/null) &
+          timeout 600 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb shell settings put global hide_error_dialogs 1
+          wait %2 || true
+          sleep 15
+          adb root; sleep 3; adb wait-for-device
+          python3 -u test-app/update.py
+  publish:
+    needs: check
+    if: contains(github.event.head_commit.message, '[publish signed app]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$(cat test-app/run)" -R anthorum/anthorum -n anthorum-android
+          mv anthorum-android.apk anthorum-0.53.1-test.apk
+          gh release create anthorum-0.53.1-test anthorum-0.53.1-test.apk --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "Anthorum 0.53.1+241, test update" --notes-file test-app/UPDATE.md
