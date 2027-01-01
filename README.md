@@ -5,8 +5,8 @@ The list of extensions for [Anthorum](https://github.com/anthorum/anthorum), and
 | Kind | What it is | Install | Updates |
 |---|---|---|---|
 | `builtin` | A part of the app: Family tree, Research, Flashcards, Save from the web, Books and PDFs, Book highlights, AI helpers, Digitisation, News desk, OpenLabTwin, Developer | switches it on | with the app |
-| `pack` | Notes and files, such as a course | adds them to the open vault | new version in this list |
-| `vault` | A whole vault, such as the tutorial | opens as its own vault, beside yours | a fresh copy; your old copy stays |
+| `pack` | Notes and files, such as a course | adds them to the open box | new version in this list |
+| `vault` | A whole box, such as the tutorial | opens as its own box, beside yours | a fresh copy; your old copy stays |
 
 Packs hold data only. Nothing in them runs.
 

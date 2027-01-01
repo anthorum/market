@@ -18,7 +18,7 @@
     "A short page with the three steps left to you"
   ],
   "permissions": [
-    "Adds one server address to this vault's AI settings",
+    "Adds one server address to this box's AI settings",
     "Carries no keys or passwords",
     "When you use it, the text you choose is sent to Anthropic"
   ]

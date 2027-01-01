@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "The Anthorum market: the app reads this list from the main branch (Settings > Extensions > Browse). Built-in extensions ship inside the app and are switched on; packs and vaults are downloaded. See README.md to add one.",
+  "about": "The Anthorum market: the app reads this list from the main branch (Settings > Extensions > Browse). Built-in extensions ship inside the app and are switched on; packs and boxes are downloaded. See README.md to add one.",
   "entries": [
     {
       "id": "anthorum-tutorial",
@@ -10,10 +10,10 @@
       "author": "Anthorum",
       "summary": "A tour of what Anthorum can do, with made-up notes",
       "adds": [
-        "A separate vault with example notes, tasks and boards"
+        "A separate box with example notes, tasks and boards"
       ],
       "permissions": [
-        "Opens as its own vault and never touches your notes"
+        "Opens as its own box and never touches your notes"
       ],
       "repo": "anthorum/market",
       "tag": "anthorum-tutorial-0.55.0",
@@ -155,7 +155,7 @@
         "A short page with the three steps left to you"
       ],
       "permissions": [
-        "Adds one server address to this vault's AI settings",
+        "Adds one server address to this box's AI settings",
         "Carries no keys or passwords",
         "When you use it, the text you choose is sent to Anthropic"
       ],
@@ -176,7 +176,7 @@
         "A short page with the three steps left to you"
       ],
       "permissions": [
-        "Adds one server address to this vault's AI settings",
+        "Adds one server address to this box's AI settings",
         "Carries no keys or passwords"
       ],
       "repo": "anthorum/market",
@@ -197,7 +197,7 @@
         "Share the family tree"
       ],
       "permissions": [
-        "Reads people in this vault"
+        "Reads people in this box"
       ]
     },
     {
@@ -213,7 +213,7 @@
         "Continue reading and the Idea hub on the Journal"
       ],
       "permissions": [
-        "Reads and writes notes in this vault"
+        "Reads and writes notes in this box"
       ]
     },
     {
@@ -228,7 +228,7 @@
       ],
       "permissions": [
         "Reads pages with the tag flashcards",
-        "Writes your answers into this vault"
+        "Writes your answers into this box"
       ]
     },
     {
@@ -262,7 +262,7 @@
       ],
       "permissions": [
         "Reads the file you choose",
-        "Writes notes and pictures in this vault"
+        "Writes notes and pictures in this box"
       ]
     },
     {
@@ -278,7 +278,7 @@
       ],
       "permissions": [
         "Reads the file you choose",
-        "Writes notes in this vault"
+        "Writes notes in this box"
       ]
     },
     {
@@ -326,7 +326,7 @@
       ],
       "permissions": [
         "Uses the camera",
-        "Writes photos into this vault"
+        "Writes photos into this box"
       ]
     },
     {
@@ -340,7 +340,7 @@
         "News desk and Channels in More"
       ],
       "permissions": [
-        "Writes decisions for a news bot's vault"
+        "Writes decisions for a news bot's box"
       ]
     },
     {
