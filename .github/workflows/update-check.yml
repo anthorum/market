@@ -64,3 +64,21 @@ jobs:
           mv anthorum-android.apk anthorum-0.56.1-test.apk
           gh release create anthorum-0.56.1-test anthorum-0.56.1-test.apk --prerelease --latest=false \
             --target "$GITHUB_SHA" --title "Anthorum 0.56.1+247, test update" --notes-file test-app/UPDATE.md
+  # The Mac files of the same run, added to the test release.
+  mac:
+    if: contains(github.event.head_commit.message, '[add mac file]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "53318882926" -R anthorum/anthorum -n anthorum-mac -D mac
+          ls -la mac
+          cd mac
+          for f in *; do
+            case "$f" in *.sha256) continue;; esac
+            [ -f "$f.sha256" ] && echo "$(cat "$f.sha256")  $f" | sha256sum -c
+            gh release upload anthorum-0.56.1-test "$f" -R anthorum/market --clobber
+          done
