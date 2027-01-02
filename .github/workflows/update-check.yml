@@ -22,7 +22,7 @@ jobs:
         run: |
           gh run download "$(cat test-app/run)" -R anthorum/anthorum -n anthorum-android -D new
           (cd new && echo "$(cat anthorum-android.apk.sha256)  anthorum-android.apk" | sha256sum -c)
-          gh release download v0.54.0+243 -R anthorum/anthorum -p anthorum-android.apk -D old
+          gh release download v0.56.0+246 -R anthorum/anthorum -p anthorum-android.apk -D old
       - name: Same app, same key
         run: |
           tool=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -61,6 +61,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download "$(cat test-app/run)" -R anthorum/anthorum -n anthorum-android
-          mv anthorum-android.apk anthorum-0.55.1-test.apk
-          gh release create anthorum-0.55.1-test anthorum-0.55.1-test.apk --prerelease --latest=false \
-            --target "$GITHUB_SHA" --title "Anthorum 0.55.1+245, test update" --notes-file test-app/UPDATE.md
+          mv anthorum-android.apk anthorum-0.56.1-test.apk
+          gh release create anthorum-0.56.1-test anthorum-0.56.1-test.apk --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "Anthorum 0.56.1+247, test update" --notes-file test-app/UPDATE.md
