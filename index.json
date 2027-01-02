@@ -16,10 +16,10 @@
         "Opens as its own box and never touches your notes"
       ],
       "repo": "anthorum/market",
-      "tag": "anthorum-tutorial-0.55.0",
-      "version": "0.55.0",
-      "sha256": "c4bf6267d120b118f7f9497e6eb7337f362dfb353f22c9627029c6d12e181ffb",
-      "sourceTree": "8f6d4e7c4a93f37ca2b1227a0db8e1a0d09debee"
+      "tag": "anthorum-tutorial-0.56.0",
+      "version": "0.56.0",
+      "sha256": "54ed0ba7efe1d6cb8e9c2bba7dcb48075de0da525f013063859e3b6caa038d5c",
+      "sourceTree": "421f1b88013302fe272fc19385de92b4cffc4d13"
     },
     {
       "id": "books-and-films",
